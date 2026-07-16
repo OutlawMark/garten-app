@@ -1,0 +1,24 @@
+# Hält das kostenlose Supabase-Projekt wach (sonst pausiert es nach 7 Tagen Inaktivität).
+# EINRICHTUNG (einmalig):
+# 1. Lege diese Datei in dein GitHub-Repo unter: .github/workflows/keepalive.yml
+# 2. Repo → Settings → Secrets and variables → Actions → New repository secret:
+#      Name:  SUPABASE_URL   Wert: https://DEINPROJEKT.supabase.co
+#      Name:  SUPABASE_ANON  Wert: dein anon-Key (der lange eyJ… Schlüssel)
+# 3. Fertig. GitHub ruft ab jetzt alle 3 Tage kurz dein Projekt auf – kostenlos, ohne dein Zutun.
+
+name: Supabase wachhalten
+on:
+  schedule:
+    - cron: "0 6 */3 * *"   # alle 3 Tage um 06:00 UTC
+  workflow_dispatch:          # erlaubt manuelles Auslösen per Knopf
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kurzer Lesezugriff auf die Datenbank
+        run: |
+          curl -sS -o /dev/null -w "HTTP %{http_code}\n" \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/gardens?select=id&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON }}"
